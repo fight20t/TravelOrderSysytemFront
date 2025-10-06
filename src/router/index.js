@@ -4,7 +4,12 @@ import Bus from '../views/Bus.vue'
 
 const routes = [
   { path: '/', name: 'Home', component: TheWelcome },
-  { path: '/bus', name: 'Bus', component: Bus }
+  { path: '/bus', name: 'Bus', component: Bus },
+  { 
+    path: '/customers', 
+    name: 'Customers', 
+    component: () => import('../views/Customers.vue') 
+  }
 ]
 
 const router = createRouter({
