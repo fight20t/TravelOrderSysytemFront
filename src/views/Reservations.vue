@@ -100,12 +100,7 @@
           
           <div class="form-group">
             <label for="resvKey">预订城市</label>
-            <select id="resvKey" v-model="newReservation.resvKey">
-              <option value="">请选择城市</option>
-              <option v-for="bus in availableBuses" :key="bus.location" :value="bus.location">
-                {{ bus.location }} (可用座位: {{ bus.numAvail }})
-              </option>
-            </select>
+            <input id="resvKey" v-model="newReservation.resvKey" placeholder="请输入预订城市" />
           </div>
         </div>
         
@@ -135,22 +130,7 @@ export default {
       resvType: 3, // 巴士预订类型固定为3
       resvKey: ''
     });
-    const availableBuses = ref([]);
-
-    // 获取可用巴士列表
-    const fetchAvailableBuses = async () => {
-      try {
-        const response = await axios.get('http://localhost:8080/bus');
-        if (response.data.code === 200) {
-          // 只显示有可用座位的巴士
-          availableBuses.value = response.data.data.filter(bus => bus.numAvail > 0) || [];
-        } else {
-          console.error('获取巴士列表失败:', response.data.msg);
-        }
-      } catch (error) {
-        console.error('获取巴士列表错误:', error);
-      }
-    };
+    // 不再需要获取可用巴士列表，因为预订城市改为手动输入
 
     // 查询客户的巴士预订
     const searchReservations = async () => {
@@ -176,7 +156,6 @@ export default {
 
     // 打开新增预订表单
     const openAddForm = () => {
-      fetchAvailableBuses();
       newReservation.custName = '';
       newReservation.resvKey = '';
       showAddForm.value = true;
@@ -244,7 +223,6 @@ export default {
       searchForm,
       showAddForm,
       newReservation,
-      availableBuses,
       searchReservations,
       openAddForm,
       closeAddForm,

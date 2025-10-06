@@ -31,7 +31,7 @@ function toggleSidebar() {
         </router-link>
         <router-link to="/reservations" class="nav-item">
           <span class="nav-icon">🎫</span>
-          <span class="nav-text" v-show="!isSidebarCollapsed">巴士预订</span>
+          <span class="nav-text" v-show="!isSidebarCollapsed">预订服务</span>
         </router-link>
       </nav>
     </aside>
