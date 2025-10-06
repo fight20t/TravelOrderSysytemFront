@@ -2,8 +2,8 @@
   <div class="reservations-view">
     <div class="page-header">
       <div class="header-content">
-        <h2>巴士预订管理</h2>
-        <p class="subtitle">查询和管理客户的巴士预订信息</p>
+        <h2>预订管理</h2>
+        <p class="subtitle">查询和管理客户的巴士和酒店预订信息</p>
       </div>
       <button class="add-btn" @click="openAddForm">
         <span class="btn-icon">+</span>
@@ -18,6 +18,13 @@
       </div>
       <div class="card-body">
         <div class="search-form">
+          <div class="form-group">
+            <label for="resvType">预订类型</label>
+            <select id="resvType" v-model="searchForm.resvType">
+              <option value="3">巴士预订</option>
+              <option value="2">酒店预订</option>
+            </select>
+          </div>
           <div class="form-group">
             <label for="custName">客户名称</label>
             <div class="input-with-button">
@@ -63,7 +70,9 @@
               </td>
               <td>{{ reservation.resvKey }}</td>
               <td>
-                <span class="type-badge">巴士</span>
+                <span class="type-badge" :class="{'bus-badge': reservation.resvType === 3, 'hotel-badge': reservation.resvType === 2}">
+                  {{ reservation.resvType === 3 ? '巴士' : reservation.resvType === 2 ? '酒店' : '未知' }}
+                </span>
               </td>
               <td>
                 <div class="action-buttons">
@@ -78,7 +87,7 @@
         <div class="empty-state" v-else-if="hasSearched">
           <div class="empty-content">
             <span class="empty-icon">🔍</span>
-            <p>未找到该客户的巴士预订记录</p>
+            <p>未找到该客户的预订记录</p>
           </div>
         </div>
       </div>
@@ -88,19 +97,27 @@
     <div v-if="showAddForm" class="modal-overlay" @click.self="closeAddForm">
       <div class="modal-card">
         <div class="modal-header">
-          <h3>新增巴士预订</h3>
+          <h3>新增预订</h3>
           <button class="close-btn" @click="closeAddForm">×</button>
         </div>
         
         <div class="modal-body">
+          <div class="form-group">
+            <label for="newResvType">预订类型</label>
+            <select id="newResvType" v-model="newReservation.resvType">
+              <option value="3">巴士预订</option>
+              <option value="2">酒店预订</option>
+            </select>
+          </div>
+          
           <div class="form-group">
             <label for="newCustName">客户名称</label>
             <input id="newCustName" v-model="newReservation.custName" placeholder="请输入客户名称" />
           </div>
           
           <div class="form-group">
-            <label for="resvKey">预订城市</label>
-            <input id="resvKey" v-model="newReservation.resvKey" placeholder="请输入预订城市" />
+            <label for="resvKey">{{ newReservation.resvType == 3 ? '预订城市' : '酒店名称' }}</label>
+            <input id="resvKey" v-model="newReservation.resvKey" :placeholder="newReservation.resvType == 3 ? '请输入预订城市' : '请输入酒店名称'" />
           </div>
         </div>
         
@@ -122,7 +139,8 @@ export default {
     const reservations = ref([]);
     const hasSearched = ref(false);
     const searchForm = reactive({
-      custName: ''
+      custName: '',
+      resvType: 3 // 默认为巴士预订
     });
     const showAddForm = ref(false);
     const newReservation = reactive({
@@ -132,7 +150,7 @@ export default {
     });
     // 不再需要获取可用巴士列表，因为预订城市改为手动输入
 
-    // 查询客户的巴士预订
+    // 查询客户的预订
     const searchReservations = async () => {
       if (!searchForm.custName) {
         alert('请输入客户名称');
@@ -140,7 +158,7 @@ export default {
       }
 
       try {
-        const response = await axios.get(`http://localhost:8080/reservations?resvType=3&custName=${searchForm.custName}`);
+        const response = await axios.get(`http://localhost:8080/reservations?resvType=${searchForm.resvType}&custName=${searchForm.custName}`);
         if (response.data.code === 1) {
           reservations.value = response.data.data || [];
         } else {
@@ -196,14 +214,15 @@ export default {
       }
     };
 
-    // 取消巴士预订
+    // 取消预订
     const cancelReservation = async (reservation) => {
-      if (!confirm(`确定要取消 ${reservation.custName} 在 ${reservation.resvKey} 的巴士预订吗？`)) {
+      const typeText = reservation.resvType === 3 ? '巴士' : '酒店';
+      if (!confirm(`确定要取消 ${reservation.custName} 在 ${reservation.resvKey} 的${typeText}预订吗？`)) {
         return;
       }
 
       try {
-        const response = await axios.delete(`http://localhost:8080/reservations?resvType=3&custName=${reservation.custName}&resvKey=${reservation.resvKey}`);
+        const response = await axios.delete(`http://localhost:8080/reservations?resvType=${reservation.resvType}&custName=${reservation.custName}&resvKey=${reservation.resvKey}`);
         if (response.data.code === 1) {
           alert('取消预订成功');
           // 刷新查询结果
@@ -423,8 +442,16 @@ export default {
   border-radius: 50px;
   font-size: 0.8rem;
   font-weight: 500;
+}
+
+.bus-badge {
   background-color: rgba(46, 213, 115, 0.15);
   color: #2ed573;
+}
+
+.hotel-badge {
+  background-color: rgba(67, 97, 238, 0.15);
+  color: #4361ee;
 }
 
 .action-buttons {
