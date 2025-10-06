@@ -295,6 +295,10 @@ onMounted(() => {
 <style scoped>
 .hotel-view {
   padding: 20px;
+  /* 与 Bus 页面一致的宽度设置 */
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 .page-header {
@@ -343,13 +347,17 @@ onMounted(() => {
   border-radius: 8px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
   overflow: hidden;
+  /* 使 card 与 Bus 一致，撑满可用宽度 */
+  width: 100%;
+  max-width: 100%;
+  margin-bottom: 2rem;
 }
 
 .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 16px 20px;
+  padding: 1.5rem; /* 调整为与 Bus 相同的内边距 */
   border-bottom: 1px solid #eee;
 }
 
@@ -382,11 +390,14 @@ onMounted(() => {
 
 .table-container {
   overflow-x: auto;
+  width: 100%;
+  max-width: 100%;
 }
 
 .data-table {
   width: 100%;
   border-collapse: collapse;
+  min-width: 650px; /* 与巴士页面保持一致，窄屏时支持水平滚动 */
 }
 
 .data-table th {

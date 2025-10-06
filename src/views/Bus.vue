@@ -2,7 +2,7 @@
   <div class="bus-view">
     <div class="page-header">
       <div class="header-content">
-        <h2>大巴车管理</h2>
+        <h2>巴士管理</h2>
         <p class="subtitle">管理您的巴士车队和路线</p>
       </div>
       <button class="add-btn" @click="openAdd">
