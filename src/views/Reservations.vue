@@ -152,13 +152,15 @@ export default {
 
     // 查询客户的预订
     const searchReservations = async () => {
-      if (!searchForm.custName) {
-        alert('请输入客户名称');
-        return;
-      }
-
       try {
-        const response = await axios.get(`http://localhost:8080/reservations?resvType=${searchForm.resvType}&custName=${searchForm.custName}`);
+        // 构建请求 URL：始终包含 resvType，只有在 custName 非空时才添加查询参数
+        let url = `http://localhost:8080/reservations?resvType=${searchForm.resvType}`;
+        const name = (searchForm.custName || '').trim();
+        if (name !== '') {
+          url += `&custName=${encodeURIComponent(name)}`;
+        }
+
+        const response = await axios.get(url);
         if (response.data.code === 1) {
           reservations.value = response.data.data || [];
         } else {
@@ -201,8 +203,8 @@ export default {
         if (response.data.code === 1) {
           alert('预订成功');
           closeAddForm();
-          // 如果当前有查询结果，刷新查询
-          if (searchForm.custName === newReservation.custName) {
+          // 如果当前已经进行了搜索并且搜索类型与新增预订类型一致，则刷新查询结果
+          if (hasSearched.value && Number(searchForm.resvType) === Number(newReservation.resvType)) {
             searchReservations();
           }
         } else {
