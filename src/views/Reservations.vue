@@ -3,7 +3,7 @@
     <div class="page-header">
       <div class="header-content">
         <h2>预订管理</h2>
-        <p class="subtitle">查询和管理客户的巴士和酒店预订信息</p>
+        <p class="subtitle">查询和管理客户的巴士、酒店和航班预订信息</p>
       </div>
       <button class="add-btn" @click="openAddForm">
         <span class="btn-icon">+</span>
@@ -21,8 +21,9 @@
           <div class="form-group">
             <label for="resvType">预订类型</label>
             <select id="resvType" v-model="searchForm.resvType">
-              <option value="3">巴士预订</option>
-              <option value="2">酒店预订</option>
+              <option :value="3">巴士预订</option>
+              <option :value="2">酒店预订</option>
+              <option :value="1">航班预订</option>
             </select>
           </div>
           <div class="form-group">
@@ -55,7 +56,7 @@
           <thead>
             <tr>
               <th>客户名称</th>
-              <th>预订城市</th>
+              <th>预订信息</th>
               <th>预订类型</th>
               <th>操作</th>
             </tr>
@@ -68,10 +69,18 @@
                   <span>{{ reservation.custName }}</span>
                 </div>
               </td>
-              <td>{{ reservation.resvKey }}</td>
               <td>
-                <span class="type-badge" :class="{'bus-badge': reservation.resvType === 3, 'hotel-badge': reservation.resvType === 2}">
-                  {{ reservation.resvType === 3 ? '巴士' : reservation.resvType === 2 ? '酒店' : '未知' }}
+                <template v-if="reservation.resvType === 1">
+                  <!-- 航班：展示航班号与航线，如果有航班信息则展示更多详情 -->
+                  <span>{{ getFlightDisplay(reservation.resvKey) }}</span>
+                </template>
+                <template v-else>
+                  <span>{{ reservation.resvKey }}</span>
+                </template>
+              </td>
+              <td>
+                <span class="type-badge" :class="{'bus-badge': reservation.resvType === 3, 'hotel-badge': reservation.resvType === 2, 'flight-badge': reservation.resvType === 1}">
+                  {{ reservation.resvType === 3 ? '巴士' : reservation.resvType === 2 ? '酒店' : reservation.resvType === 1 ? '航班' : '未知' }}
                 </span>
               </td>
               <td>
@@ -105,8 +114,9 @@
           <div class="form-group">
             <label for="newResvType">预订类型</label>
             <select id="newResvType" v-model="newReservation.resvType">
-              <option value="3">巴士预订</option>
-              <option value="2">酒店预订</option>
+              <option :value="3">巴士预订</option>
+              <option :value="2">酒店预订</option>
+              <option :value="1">航班预订</option>
             </select>
           </div>
           
@@ -116,8 +126,22 @@
           </div>
           
           <div class="form-group">
-            <label for="resvKey">{{ newReservation.resvType == 3 ? '预订城市' : '酒店名称' }}</label>
-            <input id="resvKey" v-model="newReservation.resvKey" :placeholder="newReservation.resvType == 3 ? '请输入预订城市' : '请输入酒店名称'" />
+            <label for="resvKey">预订目标</label>
+            <!-- 如果是航班，则提供下拉选择航班，否则文本输入（城市或酒店名） -->
+            <template v-if="newReservation.resvType == 1">
+              <select id="resvKey" v-model="newReservation.resvKey">
+                <option value="" disabled>请选择航班</option>
+                <option v-for="f in flightsList" :key="f.flightNum" :value="f.flightNum">
+                  {{ f.flightNum }} — {{ f.fromCity }} → {{ f.arrivCity }} (¥{{ f.price }})
+                </option>
+              </select>
+            </template>
+            <template v-else-if="newReservation.resvType == 3">
+              <input id="resvKey" v-model="newReservation.resvKey" placeholder="请输入预订城市" />
+            </template>
+            <template v-else>
+              <input id="resvKey" v-model="newReservation.resvKey" placeholder="请输入酒店名称" />
+            </template>
           </div>
         </div>
         
@@ -145,10 +169,29 @@ export default {
     const showAddForm = ref(false);
     const newReservation = reactive({
       custName: '',
-      resvType: 3, // 巴士预订类型固定为3
+      resvType: 3, // 默认巴士
       resvKey: ''
     });
-    // 不再需要获取可用巴士列表，因为预订城市改为手动输入
+    const flightsList = ref([])
+
+    // 拉取航班列表以便新增航班预订时选择
+    const fetchFlightsList = async () => {
+      try{
+        const res = await axios.get('http://localhost:8080/flights')
+        if (res.data && res.data.code === 1) {
+          flightsList.value = res.data.data || []
+        } else if (res.data && res.data.data) {
+          flightsList.value = res.data.data || []
+        }
+      }catch(e){
+        console.warn('fetch flights list failed', e)
+        flightsList.value = []
+      }
+    }
+
+    onMounted(() => {
+      fetchFlightsList()
+    })
 
     // 查询客户的预订
     const searchReservations = async () => {
@@ -194,7 +237,13 @@ export default {
         return;
       }
       if (!newReservation.resvKey) {
-        alert('请选择预订城市');
+        if (Number(newReservation.resvType) === 1) {
+          alert('请选择航班');
+        } else if (Number(newReservation.resvType) === 3) {
+          alert('请输入预订城市');
+        } else {
+          alert('请输入酒店名称');
+        }
         return;
       }
 
@@ -206,6 +255,10 @@ export default {
           // 如果当前已经进行了搜索并且搜索类型与新增预订类型一致，则刷新查询结果
           if (hasSearched.value && Number(searchForm.resvType) === Number(newReservation.resvType)) {
             searchReservations();
+           }
+          // 如果新增的是航班预订，刷新航班列表以确保可用座位等信息同步
+          if (Number(newReservation.resvType) === 1) {
+            fetchFlightsList()
           }
         } else {
           alert(`预订失败: ${response.data.msg}`);
@@ -219,17 +272,22 @@ export default {
     // 取消预订
     const cancelReservation = async (reservation) => {
       const typeText = reservation.resvType === 3 ? '巴士' : '酒店';
+      const typeTextFull = reservation.resvType === 1 ? '航班' : typeText;
       if (!confirm(`确定要取消 ${reservation.custName} 在 ${reservation.resvKey} 的${typeText}预订吗？`)) {
         return;
       }
 
       try {
-        const response = await axios.delete(`http://localhost:8080/reservations?resvType=${reservation.resvType}&custName=${reservation.custName}&resvKey=${reservation.resvKey}`);
+        const response = await axios.delete(`http://localhost:8080/reservations?resvType=${reservation.resvType}&custName=${encodeURIComponent(reservation.custName)}&resvKey=${encodeURIComponent(reservation.resvKey)}`);
         if (response.data.code === 1) {
           alert('取消预订成功');
           // 刷新查询结果
           searchReservations();
-        } else {
+          // 如果取消的是航班预订，刷新航班列表
+          if (Number(reservation.resvType) === 1) {
+            fetchFlightsList()
+          }
+         } else {
           alert(`取消预订失败: ${response.data.msg}`);
         }
       } catch (error) {
@@ -238,17 +296,27 @@ export default {
       }
     };
 
+    // 根据 flightNum 返回展示文本
+    const getFlightDisplay = (flightNum) => {
+      if (!flightNum) return ''
+      const f = flightsList.value.find(x => x.flightNum === flightNum)
+      if (!f) return flightNum
+      return `${f.flightNum} (${f.fromCity} → ${f.arrivCity})`
+    }
+
     return {
       reservations,
       hasSearched,
       searchForm,
       showAddForm,
       newReservation,
+      flightsList,
       searchReservations,
       openAddForm,
       closeAddForm,
       addReservation,
-      cancelReservation
+      cancelReservation,
+      getFlightDisplay
     };
   }
 }
@@ -454,6 +522,11 @@ export default {
 .hotel-badge {
   background-color: rgba(67, 97, 238, 0.15);
   color: #4361ee;
+}
+
+.flight-badge {
+  background: rgba(67, 97, 238, 0.1);
+  color: var(--primary-color);
 }
 
 .action-buttons {
