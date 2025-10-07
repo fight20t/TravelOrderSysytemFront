@@ -584,13 +584,21 @@ export default {
   z-index: 1000;
 }
 
-.modal-card {
+/* .modal-card {
   background: var(--card-bg);
   border-radius: 8px;
   width: 90%;
   max-width: 500px;
   box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
   animation: slideIn 0.3s ease;
+} */
+ .modal-card {
+  background-color: var(--card-bg);
+  border-radius: 12px;
+  width: 90%;
+  max-width: 500px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  animation: modalFadeIn 0.3s ease;
 }
 
 @keyframes slideIn {
