@@ -11,6 +11,11 @@ const routes = [
     name: 'Flights',
     component: () => import('../views/Flights.vue')
   },
+  {
+    path: '/customerres',
+    name: 'CustomerRes',
+    component: () => import('../views/CustomerRes.vue')
+  },
   { 
     path: '/customers', 
     name: 'Customers', 
