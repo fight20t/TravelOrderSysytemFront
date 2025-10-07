@@ -25,6 +25,10 @@ function toggleSidebar() {
           <span class="nav-icon">🚌</span>
           <span class="nav-text" v-show="!isSidebarCollapsed">巴士服务</span>
         </router-link>
+        <router-link to="/flights" class="nav-item">
+          <span class="nav-icon">✈️</span>
+          <span class="nav-text" v-show="!isSidebarCollapsed">航班管理</span>
+        </router-link>
         <router-link to="/hotel" class="nav-item">
           <span class="nav-icon">🏨</span>
           <span class="nav-text" v-show="!isSidebarCollapsed">酒店服务</span>
