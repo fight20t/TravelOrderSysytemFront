@@ -105,6 +105,7 @@ async function queryCustomerRes(){
 
 <style scoped>
 .customer-res-view{padding:0}
+.customer-res-view .card { width: 100%; max-width: 100%; }
 .page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
 .header-content h2{font-size:1.6rem;margin:0}
 .subtitle{color:var(--text-light)}

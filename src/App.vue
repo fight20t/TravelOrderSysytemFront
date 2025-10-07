@@ -37,6 +37,10 @@ function toggleSidebar() {
           <span class="nav-icon">👥</span>
           <span class="nav-text" v-show="!isSidebarCollapsed">客户管理</span>
         </router-link>
+        <router-link to="/customerres" class="nav-item">
+          <span class="nav-icon">🗺️</span>
+          <span class="nav-text" v-show="!isSidebarCollapsed">客户行程</span>
+        </router-link>
         <router-link to="/reservations" class="nav-item">
           <span class="nav-icon">🎫</span>
           <span class="nav-text" v-show="!isSidebarCollapsed">预订服务</span>
