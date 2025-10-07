@@ -1,10 +1,21 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import TheWelcome from '../components/TheWelcome.vue'
 import Bus from '../views/Bus.vue'
+// Flights view will be lazy-loaded
 
 const routes = [
   { path: '/', name: 'Home', component: TheWelcome },
   { path: '/bus', name: 'Bus', component: Bus },
+  {
+    path: '/flights',
+    name: 'Flights',
+    component: () => import('../views/Flights.vue')
+  },
+  {
+    path: '/customerres',
+    name: 'CustomerRes',
+    component: () => import('../views/CustomerRes.vue')
+  },
   { 
     path: '/customers', 
     name: 'Customers', 
